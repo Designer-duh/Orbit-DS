@@ -1,0 +1,32 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Orbit/Introduction" />
+
+# Orbit Design System
+
+**Orbit** is a comprehensive design system built on **shadcn/ui**, **Radix Primitives**, **Tailwind CSS v4**, and **Phosphor Icons**. Every component is themed against the Orbit token set defined in `app/globals.css`.
+
+## What's inside
+
+- **55 components** sourced from the shadcn Nova preset (radix-nova, mist base, blue accent).
+- **1500+ icons** from Phosphor in 4 outlined weights — Thin, Light, Regular, Bold.
+- **Typography** stack: Figtree (sans), Geist (heading), Geist Mono (mono).
+- **Theming** via CSS variables; light & dark modes ready out of the box.
+
+## Folder structure
+
+```
+Orbit/
+├─ app/                  Next.js app router + globals.css (tokens)
+├─ components/ui/        shadcn primitives
+├─ stories/              Storybook stories for every component
+├─ .storybook/           Storybook config (nextjs-vite framework)
+└─ components.json       shadcn registry config
+```
+
+## Running locally
+
+```bash
+npm run storybook   # http://localhost:6006
+npm run dev         # http://localhost:3000
+```
