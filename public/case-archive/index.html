@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Case Archive — Design Investigation Files</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root{
+    --ink:#0d0d0f;
+    --ink-soft:#17161a;
+    --panel:#1d1a15;
+    --paper:#e8dcc0;
+    --paper-dark:#d8c8a0;
+    --amber:#c9a15a;
+    --amber-dim:#8f7842;
+    --red:#8b2f2f;
+    --red-bright:#a83a3a;
+    --graphite:#5c5648;
+    --line:rgba(232,220,192,0.14);
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 600px at 50% -10%, rgba(201,161,90,0.10), transparent 60%),
+      var(--ink);
+    color:var(--paper);
+    font-family:'Spectral', serif;
+    line-height:1.6;
+  }
+
+  .mono{ font-family:'JetBrains Mono', monospace; letter-spacing:0.06em; }
+  .type{ font-family:'Special Elite', monospace; }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    position:relative;
+    padding:7rem 1.5rem 5rem;
+    text-align:center;
+    overflow:hidden;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(circle 500px at 50% 20%, rgba(201,161,90,0.16), transparent 70%);
+  }
+  header.hero::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 3px);
+    pointer-events:none;
+  }
+  .eyebrow{
+    display:inline-block;
+    font-size:0.72rem;
+    color:var(--amber);
+    text-transform:uppercase;
+    border:1px solid var(--amber-dim);
+    padding:0.35rem 0.9rem;
+    border-radius:2px;
+    margin-bottom:1.8rem;
+    position:relative;
+    z-index:1;
+  }
+  h1.title{
+    font-family:'Special Elite', monospace;
+    font-size:clamp(2.1rem, 6vw, 4.2rem);
+    color:var(--paper);
+    margin:0 0 1.2rem;
+    letter-spacing:0.02em;
+    text-shadow:0 2px 0 rgba(0,0,0,0.5);
+    position:relative; z-index:1;
+    min-height:1.3em;
+  }
+  h1.title .cursor{
+    display:inline-block;
+    width:0.5ch;
+    background:var(--amber);
+    margin-left:2px;
+    animation:blink 1s step-end infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  p.subtitle{
+    font-size:clamp(1rem, 2.2vw, 1.25rem);
+    color:var(--paper-dark);
+    max-width:38rem;
+    margin:0 auto;
+    font-style:italic;
+    position:relative; z-index:1;
+    opacity:0;
+    animation:fadeUp 0.8s ease forwards;
+    animation-delay:1.6s;
+  }
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- BOARD (corkboard, desktop) ---------- */
+  .board-wrap{
+    max-width:1100px;
+    margin:0 auto;
+    padding:4rem 1.5rem 2rem;
+  }
+  .board-intro{
+    text-align:center;
+    color:var(--amber);
+    font-size:0.85rem;
+    margin-bottom:2.5rem;
+  }
+  .board{
+    position:relative;
+  }
+
+  .board svg.strings{ display:none; }
+
+  .file{
+    position:relative;
+    background:var(--paper);
+    color:var(--ink);
+    padding:1.6rem 1.7rem 1.4rem;
+    box-shadow:0 10px 24px rgba(0,0,0,0.45), 0 2px 0 rgba(0,0,0,0.2) inset;
+    margin-bottom:2.2rem;
+    border-top:3px solid var(--paper-dark);
+  }
+  .file::before{ /* folder tab */
+    content: attr(data-tab);
+    position:absolute;
+    top:-1.6rem; left:1.1rem;
+    background:var(--paper);
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    letter-spacing:0.08em;
+    padding:0.35rem 0.8rem 0.2rem;
+    clip-path:polygon(6% 0, 94% 0, 100% 100%, 0% 100%);
+    color:var(--graphite);
+    box-shadow:0 -3px 6px rgba(0,0,0,0.25);
+  }
+  .file-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:1rem;
+    cursor:pointer;
+    list-style:none;
+  }
+  .file-head::-webkit-details-marker{ display:none; }
+  .file-case-no{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.72rem;
+    color:var(--red);
+    letter-spacing:0.1em;
+    margin:0 0 0.3rem;
+  }
+  .file-title{
+    font-family:'Special Elite', monospace;
+    font-size:1.35rem;
+    margin:0;
+    line-height:1.25;
+  }
+  .file-brand{
+    font-size:0.85rem;
+    color:var(--graphite);
+    margin-top:0.35rem;
+  }
+  .toggle-hint{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    color:var(--red);
+    white-space:nowrap;
+    margin-top:0.3rem;
+    flex-shrink:0;
+  }
+  details[open] .toggle-hint .open-text{ display:inline; }
+  details[open] .toggle-hint .closed-text{ display:none; }
+  .toggle-hint .open-text{ display:none; }
+  .toggle-hint .closed-text{ display:inline; }
+
+  .stamp{
+    position:absolute;
+    top:0.9rem; right:1.4rem;
+    font-family:'Special Elite', monospace;
+    font-size:0.9rem;
+    color:var(--red);
+    border:3px double var(--red);
+    padding:0.25rem 0.7rem;
+    letter-spacing:0.08em;
+    transform:rotate(-9deg) scale(0.85);
+    opacity:0;
+    transition:opacity 0.2s;
+    pointer-events:none;
+    text-align:center;
+  }
+  details[open] .stamp{
+    animation:stampIn 0.35s ease-out 0.05s forwards;
+  }
+  @keyframes stampIn{
+    0%{ opacity:0; transform:rotate(-9deg) scale(1.8); }
+    70%{ opacity:1; transform:rotate(-9deg) scale(0.78); }
+    100%{ opacity:1; transform:rotate(-9deg) scale(0.85); }
+  }
+  .stamp small{ display:block; font-family:'JetBrains Mono', monospace; font-size:0.55rem; letter-spacing:0.05em; margin-top:0.1rem; }
+
+  .report{
+    margin-top:1.4rem;
+    padding-top:1.2rem;
+    border-top:1px dashed var(--graphite);
+  }
+  .field{ margin-bottom:1.1rem; }
+  .field:last-child{ margin-bottom:0; }
+  .field-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    color:var(--red);
+    letter-spacing:0.12em;
+    margin-bottom:0.3rem;
+  }
+  .field-label::before{ content:"— "; }
+  .field p{ margin:0; font-size:0.98rem; color:#28241c; }
+
+  .evidence-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.68rem;
+    color:var(--red);
+    letter-spacing:0.12em;
+    margin-bottom:0.7rem;
+  }
+  .evidence-label::before{ content:"— "; }
+  .evidence-strip{
+    display:flex;
+    gap:1.4rem;
+    flex-wrap:wrap;
+    padding:0.4rem 0 0.2rem;
+  }
+  .evidence-photo{
+    position:relative;
+    background:#fff;
+    padding:7px 7px 11px;
+    box-shadow:0 8px 16px rgba(0,0,0,0.35);
+    width:170px;
+    flex-shrink:0;
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration:none;
+    display:block;
+  }
+  .evidence-photo:hover{
+    transform:translateY(-4px) rotate(0deg) !important;
+    box-shadow:0 14px 22px rgba(0,0,0,0.4);
+    z-index:3;
+  }
+  .evidence-photo:nth-child(1){ transform:rotate(-3deg); }
+  .evidence-photo:nth-child(2){ transform:rotate(2deg); }
+  .evidence-photo:nth-child(3){ transform:rotate(-1.5deg); }
+  .evidence-photo img{
+    width:100%;
+    display:block;
+    object-fit:cover;
+    aspect-ratio:4/3;
+  }
+  .evidence-photo::before{
+    content:"";
+    position:absolute;
+    top:-10px; left:50%;
+    transform:translateX(-50%) rotate(-3deg);
+    width:34px; height:16px;
+    background:rgba(201,161,90,0.55);
+    box-shadow:0 1px 2px rgba(0,0,0,0.2);
+  }
+  .evidence-caption{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.62rem;
+    color:var(--graphite);
+    text-align:center;
+    margin-top:0.4rem;
+    letter-spacing:0.02em;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    text-align:center;
+    padding:3rem 1.5rem 4rem;
+    color:var(--graphite);
+    font-size:0.8rem;
+  }
+  footer .type{ color:var(--amber); font-size:0.95rem; display:block; margin-bottom:0.5rem; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; }
+  }
+
+  /* ---------- DESKTOP CORKBOARD LAYOUT ---------- */
+  @media (min-width: 900px){
+    .board{
+      min-height:760px;
+    }
+    .board svg.strings{
+      display:block;
+      position:absolute; inset:0;
+      width:100%; height:100%;
+      z-index:0;
+      pointer-events:none;
+    }
+    .file{
+      position:absolute;
+      width:42%;
+      margin-bottom:0;
+    }
+    .file:nth-of-type(1){ top:0%; left:2%; transform:rotate(-2deg); }
+    .file:nth-of-type(2){ top:2%; left:54%; transform:rotate(1.5deg); }
+    .file:nth-of-type(3){ top:47%; left:0%; transform:rotate(1deg); }
+    .file:nth-of-type(4){ top:49%; left:52%; transform:rotate(-1.5deg); }
+    .file:hover{ z-index:5; }
+    .file .pin{
+      position:absolute;
+      top:-0.55rem; left:50%;
+      transform:translateX(-50%);
+      width:14px; height:14px;
+      border-radius:50%;
+      background:radial-gradient(circle at 35% 30%, #e8b4a0, var(--red-bright) 60%, var(--red) 100%);
+      box-shadow:0 3px 4px rgba(0,0,0,0.5);
+      z-index:2;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="eyebrow mono">DEPARTMENT OF DESIGN INVESTIGATIONS &middot; FILE 04-B</span>
+  <h1 class="title" id="typedTitle" aria-label="THE CASE ARCHIVE">THE CASE ARCHIVE<span class="cursor" aria-hidden="true"></span></h1>
+  <p class="subtitle">Four briefs walked in cold. Here's how each one got cracked, one layout at a time.</p>
+</header>
+
+<div class="board-wrap">
+  <p class="board-intro mono">TAP A FOLDER TO REOPEN THE FILE</p>
+
+  <div class="board">
+    <svg class="strings" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M 23 6 Q 50 -2 76 5" stroke="#8b2f2f" stroke-width="0.35" fill="none" opacity="0.65"/>
+      <path d="M 76 5 Q 78 30 74 51" stroke="#8b2f2f" stroke-width="0.35" fill="none" opacity="0.65"/>
+      <path d="M 74 51 Q 45 58 21 52" stroke="#8b2f2f" stroke-width="0.35" fill="none" opacity="0.65"/>
+      <path d="M 21 52 Q 18 28 23 6" stroke="#8b2f2f" stroke-width="0.35" fill="none" opacity="0.65"/>
+      <path d="M 23 6 Q 48 30 74 51" stroke="#8b2f2f" stroke-width="0.25" fill="none" opacity="0.35"/>
+    </svg>
+
+    <details class="file" data-tab="CASE 001 · RETAIL / FINTECH">
+      <div class="pin"></div>
+      <summary class="file-head">
+        <div>
+          <p class="file-case-no mono">CASE NO. 001</p>
+          <h2 class="file-title">The Brand With No Instruction Manual</h2>
+          <p class="file-brand">Client: Tata Neu &middot; Duration on file: ~1 year</p>
+        </div>
+        <span class="toggle-hint mono">
+          <span class="closed-text">[ OPEN FILE ]</span>
+          <span class="open-text">[ CLOSE FILE ]</span>
+        </span>
+      </summary>
+      <div class="stamp">SOLVED<small>11+ MONTHS ON CASE</small></div>
+      <div class="report">
+        <div class="evidence">
+          <p class="evidence-label mono">EVIDENCE ON FILE</p>
+          <div class="evidence-strip">
+            <a class="evidence-photo" href="images/tataneu-rukna-kyun.png" target="_blank" rel="noopener">
+              <img src="images/tataneu-rukna-kyun.png" alt="Tata Neu #RuknaKyun and Rewards League campaign creatives — banners, CRM emailers and social assets">
+              <span class="evidence-caption">EXHIBIT A — #RUKNAKYUN</span>
+            </a>
+            <a class="evidence-photo" href="images/tataneu-loan-utsav.png" target="_blank" rel="noopener">
+              <img src="images/tataneu-loan-utsav.png" alt="Tata Neu Loan Utsav campaign creatives — personal loan banners and social assets">
+              <span class="evidence-caption">EXHIBIT B — LOAN UTSAV</span>
+            </a>
+            <a class="evidence-photo" href="images/tataneu-neumoney.png" target="_blank" rel="noopener">
+              <img src="images/tataneu-neumoney.png" alt="Tata Neu NeuMoney and NeuCard campaign creatives — festive and referral rewards assets">
+              <span class="evidence-caption">EXHIBIT C — NEUMONEY</span>
+            </a>
+          </div>
+        </div>
+        <div class="field">
+          <p class="field-label mono">SITUATION</p>
+          <p>Tata Neu was one of the first major brands handed to me at the agency. The brand spoke in a very particular way, and the feedback that came back was always detailed. Being new to the account, it took time to work out which layouts, hierarchy, and offer treatments actually landed with them.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">TASK</p>
+          <p>Build campaign creatives across banners, social, and email that looked sharp and still sat inside the brand's rules, without losing clarity for the person scrolling past them.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">ACTION</p>
+          <p>I tracked the feedback patterns and went back through previously approved work to see what the client kept responding well to. That turned into a short mental checklist: offer visibility, brand hierarchy, CTA clarity, product placement, consistency across formats. Reading a brief and turning it into a working layout got faster with every round.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">RESULT</p>
+          <p>Nearly a year on the account, across Tata Neu Rewards League, IPL season creative, and Loan Utsav. The real shift was learning to read client expectations quickly and hold creativity and business communication in the same hand.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">LEARNING</p>
+          <p>Good design isn't just something that looks right. It has to understand the brand, the audience, and the business goal at the same time. That lesson carried straight into every project after.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="file" data-tab="CASE 002 · GAMING">
+      <div class="pin"></div>
+      <summary class="file-head">
+        <div>
+          <p class="file-case-no mono">CASE NO. 002</p>
+          <h2 class="file-title">The High-Stakes Deck</h2>
+          <p class="file-brand">Client: Krafton &middot; Project: BGMI end-of-year deck</p>
+        </div>
+        <span class="toggle-hint mono">
+          <span class="closed-text">[ OPEN FILE ]</span>
+          <span class="open-text">[ CLOSE FILE ]</span>
+        </span>
+      </summary>
+      <div class="stamp">APPROVED<small>CLIENT SIGN-OFF</small></div>
+      <div class="report">
+        <div class="evidence">
+          <p class="evidence-label mono">EVIDENCE ON FILE</p>
+          <div class="evidence-strip">
+            <a class="evidence-photo" href="images/krafton-bgmi-deck-cover.png" target="_blank" rel="noopener">
+              <img src="images/krafton-bgmi-deck-cover.png" alt="BGMI end-of-year deck cover and opening spread — cinematic title treatment">
+              <span class="evidence-caption">EXHIBIT A — DECK COVER</span>
+            </a>
+            <a class="evidence-photo" href="images/krafton-bgmi-deck-system.png" target="_blank" rel="noopener">
+              <img src="images/krafton-bgmi-deck-system.png" alt="BGMI deck visual system slides — layout, colour and type treatment across sections">
+              <span class="evidence-caption">EXHIBIT B — VISUAL SYSTEM</span>
+            </a>
+            <a class="evidence-photo" href="images/krafton-bgmi-deck-closing.png" target="_blank" rel="noopener">
+              <img src="images/krafton-bgmi-deck-closing.png" alt="BGMI deck closing and stats spread">
+              <span class="evidence-caption">EXHIBIT C — CLOSING SPREAD</span>
+            </a>
+          </div>
+        </div>
+        <div class="field">
+          <p class="field-label mono">SITUATION</p>
+          <p>An important internal presentation needed to carry the scale and energy of BGMI. A gaming brand's year-end deck couldn't read like a standard corporate slide pack. It had to feel cinematic and premium while staying easy to actually present.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">TASK</p>
+          <p>Working as one half of a two-person design team, my part covered visual direction, slide layout, hierarchy, colour and type treatment, and the overall flow of the presentation.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">ACTION</p>
+          <p>We started with the tone of the brand and the purpose of the deck, then built a visual system that matched BGMI's bold, high-energy world. Compositions were built to guide the eye slide by slide, each section given its own visual rhythm. Directions were presented live on client calls, with feedback folded in fast without losing the overall look.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">RESULT</p>
+          <p>The client called out the final deck by name as one that landed well. Being trusted on a high-visibility project, as more than an executor, was the real win here.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">LEARNING</p>
+          <p>Presentation design carries real weight when structure and emotion move together. It also built confidence in client-facing work and in presenting creative decisions out loud.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="file" data-tab="CASE 003 · FOOD & BEVERAGE">
+      <div class="pin"></div>
+      <summary class="file-head">
+        <div>
+          <p class="file-case-no mono">CASE NO. 003</p>
+          <h2 class="file-title">The Refresh Without a Rewrite</h2>
+          <p class="file-brand">Client: MTR &middot; Project: Brand design refresh</p>
+        </div>
+        <span class="toggle-hint mono">
+          <span class="closed-text">[ OPEN FILE ]</span>
+          <span class="open-text">[ CLOSE FILE ]</span>
+        </span>
+      </summary>
+      <div class="stamp">ADOPTED<small>TAKEN FORWARD BY BRAND</small></div>
+      <div class="report">
+        <div class="evidence">
+          <p class="evidence-label mono">EVIDENCE ON FILE</p>
+          <div class="evidence-strip">
+            <a class="evidence-photo" href="images/mtr-before-after.png" target="_blank" rel="noopener">
+              <img src="images/mtr-before-after.png" alt="MTR brand refresh before and after layout comparison">
+              <span class="evidence-caption">EXHIBIT A — BEFORE / AFTER</span>
+            </a>
+            <a class="evidence-photo" href="images/mtr-product-focus.png" target="_blank" rel="noopener">
+              <img src="images/mtr-product-focus.png" alt="MTR packaging and product-focused layout explorations">
+              <span class="evidence-caption">EXHIBIT B — PRODUCT FOCUS</span>
+            </a>
+            <a class="evidence-photo" href="images/mtr-social-layouts.png" target="_blank" rel="noopener">
+              <img src="images/mtr-social-layouts.png" alt="MTR refreshed social and digital layout system">
+              <span class="evidence-caption">EXHIBIT C — SOCIAL SYSTEM</span>
+            </a>
+          </div>
+        </div>
+        <div class="field">
+          <p class="field-label mono">SITUATION</p>
+          <p>MTR already had strong recall and a visual language people knew well. The job was to make the communication feel more modern and structured without pulling it away from the brand people already trusted.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">TASK</p>
+          <p>Contribute to the visual direction and explorations for the refresh: layout, typography, colour, product focus, and a system that could hold together across formats.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">ACTION</p>
+          <p>I studied the existing brand language first, sorting what needed to stay from what could move. That meant looking closely at hierarchy, product visibility, food appeal, and consistency. From there, cleaner layouts, stronger visual balance, and a sharper emphasis on the product took shape, aimed at feeling natural rather than imposed.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">RESULT</p>
+          <p>The direction was well received, and the brand went on to adopt it. That made the work more than exploratory; it was practical enough to actually be carried forward.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">LEARNING</p>
+          <p>A refresh isn't about changing everything. It's about knowing exactly what to keep, what to improve, and how to make a brand feel current without losing what made it recognisable.</p>
+        </div>
+      </div>
+    </details>
+
+    <details class="file" data-tab="CASE 004 · HEALTH & WELLNESS">
+      <div class="pin"></div>
+      <summary class="file-head">
+        <div>
+          <p class="file-case-no mono">CASE NO. 004</p>
+          <h2 class="file-title">The Pitch That Landed</h2>
+          <p class="file-brand">Client: NutriChoice &middot; Project: New business pitch</p>
+        </div>
+        <span class="toggle-hint mono">
+          <span class="closed-text">[ OPEN FILE ]</span>
+          <span class="open-text">[ CLOSE FILE ]</span>
+        </span>
+      </summary>
+      <div class="stamp">CONVERTED<small>PITCH WON</small></div>
+      <div class="report">
+        <div class="evidence">
+          <p class="evidence-label mono">EVIDENCE ON FILE</p>
+          <div class="evidence-strip">
+            <a class="evidence-photo" href="images/nutrichoice-direction-board.png" target="_blank" rel="noopener">
+              <img src="images/nutrichoice-direction-board.png" alt="NutriChoice visual direction board for the pitch — mood, colour and layout references">
+              <span class="evidence-caption">EXHIBIT A — DIRECTION BOARD</span>
+            </a>
+            <a class="evidence-photo" href="images/nutrichoice-social-layouts.png" target="_blank" rel="noopener">
+              <img src="images/nutrichoice-social-layouts.png" alt="NutriChoice digital and social layout explorations for the pitch">
+              <span class="evidence-caption">EXHIBIT B — SOCIAL LAYOUTS</span>
+            </a>
+            <a class="evidence-photo" href="images/nutrichoice-key-visual.png" target="_blank" rel="noopener">
+              <img src="images/nutrichoice-key-visual.png" alt="NutriChoice ingredient-led key visual concept">
+              <span class="evidence-caption">EXHIBIT C — KEY VISUAL</span>
+            </a>
+          </div>
+        </div>
+        <div class="field">
+          <p class="field-label mono">SITUATION</p>
+          <p>NutriChoice is well known in health and wellness snacking. The brief was a design direction that felt fresh and ingredient-led for today's audience, while staying approachable rather than clinical.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">TASK</p>
+          <p>Contribute the visual explorations and design approach for the pitch, aimed at making the brand feel more contemporary across digital and social.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">ACTION</p>
+          <p>I started with how wellness communication usually looks in the category, then moved toward layouts that were cleaner, more lifestyle-led, and more ingredient-forward. The goal throughout was warmth over clinical polish, showing everyday wellness in a way that felt easy to sit with.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">RESULT</p>
+          <p>The pitch converted. The direction resonated enough to turn into a real business win, not just a well-liked deck.</p>
+        </div>
+        <div class="field">
+          <p class="field-label mono">LEARNING</p>
+          <p>Design can directly move a pitch forward. It also sharpened how closely visual decisions need to sit next to brand strategy, audience relevance, and client confidence.</p>
+        </div>
+      </div>
+    </details>
+
+  </div>
+</div>
+
+<footer>
+  <span class="type">— END OF FILE —</span>
+  Four cases, four brands, all closed and archived.
+</footer>
+
+<script>
+  (function(){
+    var el = document.getElementById('typedTitle');
+    var full = "THE CASE ARCHIVE";
+    var cursor = el.querySelector('.cursor');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduced){ return; }
+    el.textContent = "";
+    el.appendChild(cursor);
+    var i = 0;
+    function tick(){
+      if(i <= full.length){
+        el.textContent = full.slice(0, i);
+        el.appendChild(cursor);
+        i++;
+        setTimeout(tick, 65);
+      }
+    }
+    tick();
+  })();
+</script>
+
+</body>
+</html>
